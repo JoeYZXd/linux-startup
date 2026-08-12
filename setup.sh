@@ -13,7 +13,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [ "$(id -u)" -ne 0 ]; then
   if is_installed sudo; then
     log_warn "非 root 运行，自动以 sudo 重执行（如提示请输入密码）..."
-    exec sudo bash "$0" "$@"
+    exec sudo bash "$SCRIPT_DIR/setup.sh" "$@"
   else
     die "需要 root 或 sudo 权限运行"
   fi

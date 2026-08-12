@@ -2,8 +2,9 @@
 # 共享基础库：日志、错误处理、发行版检测、幂等辅助
 # 由 setup.sh 与各工具模块 source 使用；不含可执行入口
 
-# 项目根目录（由本文件位置推导；source 场景下 BASH_SOURCE[0] 指向本文件）
-PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# 项目根目录（由本文件位置推导；source 场景下 BASH_SOURCE[0] 指向本文件，
+# 本文件位于 scripts/lib/ 下，需上溯两级）
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 # --- 日志 ---
 log_info()  { printf '[INFO]  %s\n' "$*"; }
