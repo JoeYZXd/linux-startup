@@ -1,7 +1,7 @@
 ---
 title: feat: 云服务器初始化脚本（Server Provisioning Scripts）
 type: feat
-status: active
+status: completed
 date: 2026-08-12
 origin: docs/brainstorms/linux-startup-requirements.md
 ---
