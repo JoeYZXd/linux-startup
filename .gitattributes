@@ -1,0 +1,5 @@
+# 强制脚本与配置文件使用 LF 行尾
+# （Windows 检出时防止 CRLF 破坏 bash 脚本与 tmux 配置）
+* text=auto
+*.sh text eol=lf
+*.conf text eol=lf
