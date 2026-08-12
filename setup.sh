@@ -25,8 +25,7 @@ if ! detect_distro; then
 fi
 
 if ! is_supported_distro; then
-  log_error "暂不支持该发行版（ID=${DISTRO_ID:-未知}，ID_LIKE=${DISTRO_LIKE:-无}）"
-  die "当前仅支持 Ubuntu/Debian 系；已安全退出，未做任何修改"
+  die "暂不支持该发行版（ID=${DISTRO_ID:-未知}，ID_LIKE=${DISTRO_LIKE:-无}）；当前仅支持 Ubuntu/Debian 系，已安全退出，未做任何修改"
 fi
 log_info "检测到发行版: ${DISTRO_ID:-?} ${VERSION_CODENAME:-}(ID_LIKE: ${DISTRO_LIKE:-无})"
 

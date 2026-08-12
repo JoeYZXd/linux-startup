@@ -2,6 +2,9 @@
 # 共享基础库：日志、错误处理、发行版检测、幂等辅助
 # 由 setup.sh 与各工具模块 source 使用；不含可执行入口
 
+# 项目根目录（由本文件位置推导；source 场景下 BASH_SOURCE[0] 指向本文件）
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
 # --- 日志 ---
 log_info()  { printf '[INFO]  %s\n' "$*"; }
 log_step()  { printf '\n[STEP] %s\n' "$*"; }
@@ -54,6 +57,7 @@ apt_ensure() {
     fi
   done
   if [ "$need" -eq 1 ]; then
+    export DEBIAN_FRONTEND=noninteractive
     log_info "安装 $*..."
     apt-get update -qq || die "apt-get update 失败（检查网络与 apt 源）"
     apt-get install -y "$@" || die "安装失败: $*"
@@ -73,7 +77,12 @@ caller_user() {
   fi
 }
 
+# --- 用户 passwd 字段 ---
+user_field() {
+  getent passwd "$1" | cut -d: -f"$2"
+}
+
 # --- 用户家目录 ---
 user_home() {
-  getent passwd "$1" | cut -d: -f6
+  user_field "$1" 6
 }

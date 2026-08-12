@@ -7,8 +7,6 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/common.sh
 . "$SCRIPT_DIR/lib/common.sh"
 
-export DEBIAN_FRONTEND=noninteractive
-
 # --- 1. 安装 nginx 与 certbot ---
 apt_ensure nginx certbot
 
@@ -16,8 +14,7 @@ apt_ensure nginx certbot
 # systemd 环境: 启动失败即模块失败（R13 要求"保证服务可用"，触发 R14 fail-fast）
 # 无 systemd 环境（如容器冒烟测试）: 降级为警告，以二进制存在与版本输出为底线验证
 if [ -d /run/systemd/system ] && is_installed systemctl; then
-  systemctl enable nginx >/dev/null 2>&1 || die "nginx 服务启用失败"
-  systemctl start nginx || die "nginx 服务启动失败（检查端口占用等；R13 要求服务可用）"
+  systemctl enable --now nginx || die "nginx 服务启用/启动失败（检查端口占用等；R13 要求服务可用）"
   log_info "nginx 服务已启用并启动"
 else
   log_warn "未检测到 systemd（容器环境），跳过服务启动；以二进制与版本输出为底线验证"

@@ -7,18 +7,17 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/common.sh
 . "$SCRIPT_DIR/lib/common.sh"
 
-export DEBIAN_FRONTEND=noninteractive
-
 # --- 1. 安装 tmux ---
 apt_ensure tmux
 
 # --- 2. 版本校验: 低于 3.0 视为不合格，警告并跳过配置写入 ---
-TMUX_MAJOR="$(tmux -V 2>/dev/null | sed -n 's/^tmux \([0-9][0-9]*\).*/\1/p')"
-if [ -n "$TMUX_MAJOR" ] && [ "$TMUX_MAJOR" -ge 3 ] 2>/dev/null; then
-  log_info "tmux 版本满足要求（≥3.0）: $(tmux -V)"
+TMUX_VERSION="$(tmux -V 2>/dev/null || true)"
+TMUX_MAJOR="$(printf '%s\n' "$TMUX_VERSION" | sed -n 's/^tmux \([0-9][0-9]*\).*/\1/p')"
+if [ -n "$TMUX_MAJOR" ] && [ "$TMUX_MAJOR" -ge 3 ]; then
+  log_info "tmux 版本满足要求（≥3.0）: $TMUX_VERSION"
 else
   log_warn "tmux 版本低于 3.0 或无法解析，跳过配置写入，流程继续"
-  log_warn "当前版本: $(tmux -V 2>/dev/null || echo '未知')"
+  log_warn "当前版本: ${TMUX_VERSION:-未知}"
   exit 0
 fi
 
@@ -27,7 +26,7 @@ TMUX_CONF=/etc/tmux.conf
 if [ -f "$TMUX_CONF" ]; then
   log_info "$TMUX_CONF 已存在，跳过写入"
 else
-  cp "$SCRIPT_DIR/../conf/tmux.conf" "$TMUX_CONF" || die "tmux 配置写入失败"
+  cp "$PROJECT_ROOT/conf/tmux.conf" "$TMUX_CONF" || die "tmux 配置写入失败"
   log_info "tmux 配置已写入 $TMUX_CONF"
 fi
 
