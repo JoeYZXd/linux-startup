@@ -15,17 +15,8 @@ TARGET_HOME="$(user_home "$TARGET_USER")"
 ZSH_RC="$TARGET_HOME/.zshrc"
 OMZ_DIR="$TARGET_HOME/.oh-my-zsh"
 
-# --- 1. 安装 zsh / curl / git（任一缺失时统一安装） ---
-need_apt=0
-if ! is_installed zsh; then need_apt=1; fi
-if ! is_installed curl || ! is_installed git; then need_apt=1; fi
-if [ "$need_apt" -eq 1 ]; then
-  log_info "安装 zsh/curl/git..."
-  apt-get update -qq || die "apt-get update 失败（检查网络与 apt 源）"
-  apt-get install -y zsh curl git || die "zsh/curl/git 安装失败"
-else
-  log_info "zsh 已安装，跳过"
-fi
+# --- 1. 安装 zsh / curl / git ---
+apt_ensure zsh curl git
 
 # --- 2. oh-my-zsh 安装（非交互） ---
 # 安装产物必须落在调用者家目录: sudo 场景以调用者身份执行; 直接 root 运行时以 root 安装

@@ -45,6 +45,23 @@ is_installed() {
   command -v "$1" >/dev/null 2>&1
 }
 
+# --- apt 批量安装: 全部已安装则跳过; 任一缺失时 update 后统一安装 ---
+apt_ensure() {
+  local need=0 pkg
+  for pkg in "$@"; do
+    if ! is_installed "$pkg"; then
+      need=1
+    fi
+  done
+  if [ "$need" -eq 1 ]; then
+    log_info "安装 $*..."
+    apt-get update -qq || die "apt-get update 失败（检查网络与 apt 源）"
+    apt-get install -y "$@" || die "安装失败: $*"
+  else
+    log_info "已安装，跳过: $*"
+  fi
+}
+
 # --- 调用者用户：sudo 场景为 SUDO_USER，否则为当前登录用户 ---
 caller_user() {
   if [ -n "${SUDO_USER:-}" ]; then

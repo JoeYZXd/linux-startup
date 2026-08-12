@@ -10,13 +10,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export DEBIAN_FRONTEND=noninteractive
 
 # --- 1. 安装 tmux ---
-if is_installed tmux; then
-  log_info "tmux 已安装，跳过"
-else
-  log_info "安装 tmux..."
-  apt-get update -qq || die "apt-get update 失败（检查网络与 apt 源）"
-  apt-get install -y tmux || die "tmux 安装失败"
-fi
+apt_ensure tmux
 
 # --- 2. 版本校验: 低于 3.0 视为不合格，警告并跳过配置写入 ---
 TMUX_MAJOR="$(tmux -V 2>/dev/null | sed -n 's/^tmux \([0-9][0-9]*\).*/\1/p')"

@@ -9,17 +9,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 export DEBIAN_FRONTEND=noninteractive
 
-# --- 1. 安装 nginx 与 certbot（任一缺失时统一安装） ---
-need_apt=0
-if ! is_installed nginx; then need_apt=1; fi
-if ! is_installed certbot; then need_apt=1; fi
-if [ "$need_apt" -eq 1 ]; then
-  log_info "安装 nginx 与 certbot..."
-  apt-get update -qq || die "apt-get update 失败（检查网络与 apt 源）"
-  apt-get install -y nginx certbot || die "nginx/certbot 安装失败"
-else
-  log_info "nginx 与 certbot 已安装，跳过"
-fi
+# --- 1. 安装 nginx 与 certbot ---
+apt_ensure nginx certbot
 
 # --- 2. 服务可用性（按环境分流） ---
 # systemd 环境: 启动失败即模块失败（R13 要求"保证服务可用"，触发 R14 fail-fast）
